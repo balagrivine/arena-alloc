@@ -70,9 +70,6 @@ void arena_destroy(arena_t **arena) {
         return;
     }
 
-    (*arena)->buffer = NULL;
-    (*arena)->offset = 0;
-    (*arena)->capacity = 0;
     free((*arena));
     *arena = NULL;
 }
