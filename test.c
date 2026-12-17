@@ -17,7 +17,7 @@ void test_arena_init(void) {
 
 void test_arena_alloc(void) {
     arena_t *arena = NULL;
-    size_t arena_capacity = 32 * 1024, arena_align = 8;
+    size_t arena_capacity = 32 * 1024;
 
     assert(arena_init(&arena, arena_capacity) == 0);
     assert(arena->buffer != NULL);
@@ -28,7 +28,7 @@ void test_arena_alloc(void) {
 
     size_t alloc_size = sizeof(test_t *);
 
-    test_t *test = (test_t *)arena_alloc(arena, alloc_size, arena_align);
+    test_t *test = (test_t *)arena_alloc(arena, alloc_size);
     assert(test != NULL);
 
     test->name = (char *)"test";
@@ -43,18 +43,18 @@ void test_arena_alloc(void) {
 
 void test_arena_alloc_full_capacity() {
     arena_t *arena = NULL;
-    size_t arena_capacity = 16 * 1024 * 1024, arena_align = 8;
+    size_t arena_capacity = 16 * 1024 * 1024;
 
     assert(arena_init(&arena, arena_capacity) == 0);
 
-    void *block = arena_alloc(arena, arena_capacity, 8);
+    void *block = arena_alloc(arena, arena_capacity);
     assert(block != NULL);
 
     memset(block, 'a', arena_capacity);
 
     // Arena OOM(trying to allocate past the arena's capacity)
     size_t alloc_capacity = 8;
-    assert(arena_alloc(arena, alloc_capacity, arena_align) == NULL);
+    assert(arena_alloc(arena, alloc_capacity) == NULL);
 
     arena_destroy(&arena);
     assert(arena == NULL);
