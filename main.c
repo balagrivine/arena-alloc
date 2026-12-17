@@ -10,7 +10,6 @@ _Static_assert((ARENA_MAX_ALIGN != 0) &&
                    ((ARENA_MAX_ALIGN & (ARENA_MAX_ALIGN - 1)) == 0),
                "ARENA_MAX_ALIGN must be a power of two");
 
-#define SUCCESS 0
 #define INVALID_ARGS -1
 #define ARENA_CAPACITY_TOO_LARGE -2
 #define OUT_OF_MEMORY -3
@@ -34,11 +33,11 @@ int arena_init(arena_t **arena, size_t capacity) {
     new_arena->buffer = (uint8_t *)new_arena + arena_header_size();
 
     *arena = new_arena;
-    return SUCCESS;
+    return 0;
 }
 
-void *arena_alloc(arena_t *arena, size_t size, size_t align) {
-    if (!arena || !arena->buffer || size == 0 || align == 0) {
+void *arena_alloc(arena_t *arena, size_t size) {
+    if (!arena || !arena->buffer || size == 0) {
         return NULL;
     }
 
@@ -48,7 +47,8 @@ void *arena_alloc(arena_t *arena, size_t size, size_t align) {
 
     uintptr_t base = (uintptr_t)(arena->buffer + arena->offset);
     // round memory address (base) up to the nearest multiple of align
-    uintptr_t aligned_ptr = (base + (align - 1)) & ~(uintptr_t)(align - 1);
+    uintptr_t aligned_ptr =
+        (base + (ARENA_MAX_ALIGN - 1)) & ~(uintptr_t)(ARENA_MAX_ALIGN - 1);
     size_t total_needed = (aligned_ptr - base) + size;
 
     if (total_needed > arena->capacity - arena->offset) {

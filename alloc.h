@@ -8,5 +8,5 @@ typedef struct {
 } arena_t;
 
 int arena_init(arena_t **arena, size_t capacity);
-void *arena_alloc(arena_t *arena, size_t size, size_t align);
+void *arena_alloc(arena_t *arena, size_t size);
 void arena_destroy(arena_t **arena);
